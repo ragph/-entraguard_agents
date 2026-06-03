@@ -1,0 +1,22 @@
+import { chromium } from "playwright";
+const OUT = "D:/Workspace/AGENT/scripts/shots";
+const BASE = "http://localhost:5173";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage();
+const errors = [];
+page.on("pageerror", (e) => errors.push("UNCAUGHT: " + e.message));
+await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+await page.click('button:has-text("Admin")'); await page.waitForURL("**/dashboard");
+await page.waitForTimeout(1200);
+const fonts = await page.evaluate(() => {
+  const body = getComputedStyle(document.body).fontFamily;
+  const h1 = document.querySelector("h1");
+  const head = h1 ? getComputedStyle(h1).fontFamily : "?";
+  return { body, head };
+});
+console.log("body font:", fonts.body);
+console.log("heading font:", fonts.head);
+await page.screenshot({ path: `${OUT}/fonts-dashboard.png` });
+console.log(errors.length ? "ERRORS:\n"+errors.join("\n") : "NO PAGE ERRORS");
+await browser.close();

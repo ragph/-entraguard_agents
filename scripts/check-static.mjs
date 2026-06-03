@@ -1,0 +1,20 @@
+import { chromium, devices } from "playwright";
+const OUT = "D:/Workspace/AGENT/scripts/shots/mobile";
+const BASE = "http://localhost:5173";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+const page = await ctx.newPage();
+const errors = [];
+page.on("pageerror", (e) => errors.push("UNCAUGHT: " + e.message));
+await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+await page.click('button:has-text("Admin")');
+await page.waitForURL("**/dashboard");
+await page.goto(`${BASE}/commissions`, { waitUntil: "networkidle" });
+await page.waitForTimeout(900);
+// scroll down a bit to show header scrolls with content (no float)
+await page.evaluate(() => document.querySelector("main")?.scrollTo(0, 380));
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${OUT}/m-commissions-static.png` });
+console.log("captured");
+console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "NO PAGE ERRORS");
+await browser.close();

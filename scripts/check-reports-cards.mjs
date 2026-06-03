@@ -1,0 +1,12 @@
+import { chromium, devices } from "playwright";
+const OUT = "D:/Workspace/AGENT/scripts/shots/mobile";
+const BASE = "http://localhost:5173";
+const browser = await chromium.launch();
+const page = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
+await page.goto(`${BASE}/login`,{waitUntil:"networkidle"});
+await page.click('button:has-text("Admin")'); await page.waitForURL("**/dashboard");
+await page.goto(`${BASE}/reports`,{waitUntil:"networkidle"}); await page.waitForTimeout(900);
+await page.getByText("Agent Leaderboard").scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+await page.screenshot({ path: `${OUT}/m-reports-cards.png` });
+console.log("captured");
+await browser.close();

@@ -1,0 +1,20 @@
+import { chromium } from "playwright";
+const OUT = "D:/Workspace/AGENT/scripts/shots";
+const BASE = "http://localhost:5173";
+const browser = await chromium.launch();
+// fresh context => empty localStorage, proves default theme is Vercel
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage();
+const errors = [];
+page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+page.on("pageerror", (e) => errors.push("UNCAUGHT: " + e.message));
+await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+await page.waitForTimeout(1000);
+const switcher = await page.locator('text=Wealth').count();
+await page.click('button:has-text("Admin")');
+await page.waitForURL("**/dashboard");
+await page.waitForTimeout(1000);
+await page.screenshot({ path: `${OUT}/locked-vercel-dashboard.png` });
+console.log("switcher present (should be 0):", switcher);
+console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "NO PAGE ERRORS");
+await browser.close();

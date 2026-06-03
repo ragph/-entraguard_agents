@@ -1,0 +1,13 @@
+import { chromium, devices } from "playwright";
+const OUT = "D:/Workspace/AGENT/scripts/shots/mobile";
+const BASE = "http://localhost:5173";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+const page = await ctx.newPage();
+await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+await page.click('button:has-text("Admin")'); await page.waitForURL("**/dashboard");
+await page.goto(`${BASE}/commissions`, { waitUntil: "networkidle" });
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${OUT}/m-chips-titlecase.png`, clip: { x: 0, y: 450, width: 390, height: 380 } });
+console.log("captured");
+await browser.close();

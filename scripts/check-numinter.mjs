@@ -1,0 +1,11 @@
+import { chromium } from "playwright";
+const OUT = "D:/Workspace/AGENT/scripts/shots";
+const BASE = "http://localhost:5173";
+const browser = await chromium.launch();
+const page = await (await browser.newContext({ viewport:{width:1440,height:900} })).newPage();
+await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+await page.click('button:has-text("Admin")'); await page.waitForURL("**/dashboard");
+await page.waitForTimeout(1000);
+await page.screenshot({ path: `${OUT}/num-inter.png`, clip: { x: 270, y: 170, width: 1100, height: 160 } });
+console.log("captured");
+await browser.close();

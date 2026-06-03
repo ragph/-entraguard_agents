@@ -1,0 +1,16 @@
+{
+  "name": "agent-commission-portal",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Agent Commission Portal — frontend-first (mock backend). See MASTER-SPEC.md.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @acp/web",
+    "build": "npm run build --workspace @acp/shared && npm run build --workspace @acp/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}

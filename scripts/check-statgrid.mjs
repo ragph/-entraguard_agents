@@ -1,0 +1,13 @@
+import { chromium, devices } from "playwright";
+const OUT = "D:/Workspace/AGENT/scripts/shots/mobile";
+const BASE = "http://localhost:5173";
+const browser = await chromium.launch();
+const page = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
+const errors=[]; page.on("pageerror",e=>errors.push(e.message));
+await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+await page.click('button:has-text("Admin")'); await page.waitForURL("**/dashboard");
+await page.waitForTimeout(1000);
+await page.screenshot({ path: `${OUT}/m-statgrid.png`, clip: { x: 0, y: 150, width: 390, height: 320 } });
+const ov = await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1);
+console.log("no overflow:", ov, errors.length?("ERR:"+errors.join()):"NO ERRORS");
+await browser.close();
